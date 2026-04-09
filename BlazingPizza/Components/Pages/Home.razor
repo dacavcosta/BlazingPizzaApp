@@ -1,0 +1,40 @@
+﻿@page "/"
+@using BlazingPizza.Models
+
+@inject HttpClient HttpClient
+@inject NavigationManager NavigationManager;
+
+<PageTitle>Home</PageTitle>
+
+<div class="main">
+    <h1>Blazing Pizzas</h1>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        @if(specials != null)
+        {
+            foreach(var special in specials)
+            {
+                <div class="col">
+                    <div class="card h-100">
+                        <img class="card-img-top object-fit-cover object-fit-center" src="@special.ImageUrl" alt="Image of @special.Name" style="height: 250px;"/>
+                        <div class="card-body">                        
+                            <h5 class="card-title">@special.Name</h5>
+                            <p class="card-text">@special.Description</p>
+                            <p class="card-text"><small class="text-muted">Price: $@special.GetFormattedBasePrice()</small></p>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code{
+    List<PizzaSpecial> specials = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        specials = await HttpClient.GetFromJsonAsync<List<PizzaSpecial>>(
+            requestUri: NavigationManager.BaseUri + "api/specials");
+    }
+}
