@@ -50,6 +50,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9Sb3V0ZXMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/dacav/Development/Net/Learn/Blazor/BlazingPizzaApp/BlazingPizza/Components/Shared/ConfigurePizzaDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9TaGFyZWQvQ29uZmlndXJlUGl6emFEaWFsb2cucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/dacav/Development/Net/Learn/Blazor/BlazingPizzaApp/BlazingPizza/Components/_Imports.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9fSW1wb3J0cy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 

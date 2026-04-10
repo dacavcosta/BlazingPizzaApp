@@ -58,3 +58,27 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* Estilo para Chrome, Edge e Safari */
+.form-range::-webkit-slider-thumb {
+    background-color: #198754 !important;
+}
+
+.form-range::-webkit-slider-thumb:active {
+    background-color: #dc3545 !important;
+}
+
+/* Estilo para Firefox */
+.form-range::-moz-range-thumb {
+    background-color: #198754 !important;
+    border: none; /* Firefox costuma colocar uma borda chata */
+}
+
+.form-range::-moz-range-thumb:active {
+    background-color: #dc3545 !important;
+}
+
+/* Cor da trilha (opcional, para combinar) */
+.form-range::-webkit-slider-runnable-track {
+    background-color: #dee2e6;
+}

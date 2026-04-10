@@ -1,40 +1,102 @@
 ﻿@page "/"
+@using BlazingPizza.Components.Shared
 @using BlazingPizza.Models
+@using BlazingPizza.Services
 
-@inject HttpClient HttpClient
 @inject NavigationManager NavigationManager;
+@inject HttpClient HttpClient;
+@inject OrderState OrderState;
+
+@rendermode InteractiveServer
 
 <PageTitle>Home</PageTitle>
 
-<div class="main">
-    <h1>Blazing Pizzas</h1>
 
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
-        @if(specials != null)
-        {
-            foreach(var special in specials)
-            {
-                <div class="col">
-                    <div class="card h-100">
-                        <img class="card-img-top object-fit-cover object-fit-center" src="@special.ImageUrl" alt="Image of @special.Name" style="height: 250px;"/>
-                        <div class="card-body">                        
-                            <h5 class="card-title">@special.Name</h5>
-                            <p class="card-text">@special.Description</p>
-                            <p class="card-text"><small class="text-muted">Price: $@special.GetFormattedBasePrice()</small></p>
+<div class="d-flex flex-column min-vh-100"> 
+    <div class="row g-0 flex-grow-1">
+    <div class="col-10">
+        <div class="main px-4">
+            <h1>Blazing Pizzas</h1>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                @if(specials != null)
+                {
+                    foreach(var special in specials)
+                    {
+                        <div class="col">
+                            <div class="card h-100" @onclick="@(() => OrderState.ShowConfigurePizzaDialog(special))">
+                                <img class="card-img-top object-fit-cover object-fit-center" src="@special.ImageUrl" alt="Image of @special.Name" style="height: 250px;"/>
+                                <div class="card-body">                        
+                                    <h5 class="card-title">@special.Name</h5>
+                                    <p class="card-text">@special.Description</p>
+                                    <p class="card-text"><small class="text-muted">Price: $@special.GetFormattedBasePrice()</small></p>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    }
+                }
+                else
+                {
+                    <p>Baking...</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-2 bg-secondary d-flex flex-column min-vh-100 g-0 border-start border-secondary">
+        <div class="p-3 bg-success border-bottom border-dark text-white fs-4 fw-bold">
+            <span>Your Order</span>
+        </div>
+        <div class="flex-grow-1 overflow-auto p-2 justify-content-center @(order.Pizzas.Any() ? "align-itens-start" : "d-flex align-items-center")">
+            @if(order.Pizzas.Any())
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach(var pizza in order.Pizzas)
+                    {
+                            <div class="card w-100">
+                                <div class="body">
+                                    <h5 class="card-title">@pizza.Special.Name</h5>
+                                    <p class="card-text">@pizza.Special.Description</p>
+                                    <a href="#" class="card-link">Edit</a>
+                                    <a href="#" class="card-link" @onclick="@( () => OrderState.RemoveConfiguredPizza(pizza))">Remove</a>
+                                </div>
+                            </div>
+                        
+                    }
                 </div>
             }
-        }
+            else
+            {
+                <p class="fw-bold fs-4">Your order is empty.</p>
+            }
+        </div>
+        <div class="p-3 bg-danger border-top border-dark">
+            <div class="d-flex justify-content-between mb-2 text-white">
+                <span class="fs-5 fw-semibold">Total:</span>
+                <span class="fs-5 fw-semibold">$@OrderState.Order.GetFormattedTotalPrice()</span>
+            </div>
+            <button class="btn btn-warning w-100 fw-bold" disabled="@(!OrderState.Order.Pizzas.Any())">Checkout</button>
+        </div>
     </div>
 </div>
+</div>
+
+
+@if(OrderState.ShowingConfigureDialog)
+{
+    <ConfigurePizzaDialog 
+        Pizza="OrderState.ConfiguringPizza" 
+        OnCancel="OrderState.CancelConfigurePizzaDialog"
+        OnConfirm="OrderState.ConfirmConfigurePizzaDialog"
+        />
+}
 
 @code{
     List<PizzaSpecial> specials = new();
+    Order order => OrderState.Order;
 
     protected override async Task OnInitializedAsync()
     {
         specials = await HttpClient.GetFromJsonAsync<List<PizzaSpecial>>(
-            requestUri: NavigationManager.BaseUri + "api/specials");
+            requestUri: NavigationManager.BaseUri + "api/specials") ?? new();
     }
 }

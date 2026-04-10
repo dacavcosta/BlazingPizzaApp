@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using BlazingPizza.Components;
 using BlazingPizza.Data;
+using BlazingPizza.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,7 @@ builder.Services.AddControllers();
 
 builder.Services.AddHttpClient();
 builder.Services.AddDbContext<PizzaStoreContext>(options => options.UseSqlite("Data Source=blazingpizza.db"));
+builder.Services.AddScoped<OrderState>();
 
 var app = builder.Build();
 

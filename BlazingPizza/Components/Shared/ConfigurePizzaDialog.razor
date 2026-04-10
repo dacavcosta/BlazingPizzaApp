@@ -1,0 +1,35 @@
+@using BlazingPizza.Models
+<!-- Modal -->
+<div class="modal fade show d-block" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white d-flex justify-content-between">
+        <h5 class="modal-title fs-2 fw-semibold" id="exampleModalLabel">@Pizza.Special.Name</h5>
+        <img class="card-img-top object-fit-cover object-fit-center" src="@Pizza.Special.ImageUrl" alt="Image of @Pizza.Special.Name" style="height: 50px; width: 50px;"/>
+      </div>
+      <div class="modal-body">
+        <p class="text-wrap fs-5 fw-medium">@Pizza.Special.Description</p>
+        <input type="range" class="form-range"
+          min="@Pizza.MinimumSize" max="@Pizza.MaximumSize" @bind="@Pizza.Size" @bind:event="oninput" />
+      </div>
+      <div class="modal-footer d-flex justify-content-between bg-secondary">
+        <button type="button" class="btn btn-danger" @onclick="OnCancel">Cancel</button>
+        <span class="size-label text-white fs-6 fw-medium">
+          @(Pizza.Size)" - ($ @Pizza.GetFormattedTotalPrice())
+        </span>
+        <button type="button" class="btn btn-warning" @onclick="OnConfirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop fade show"></div>
+
+@code {
+    [Parameter]
+    public Pizza Pizza { get; set; }
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+    [Parameter]
+    public EventCallback OnConfirm { get; set; }
+}
