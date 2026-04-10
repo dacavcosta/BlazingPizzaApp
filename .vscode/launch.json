@@ -11,7 +11,7 @@
             "projectPath": "${workspaceFolder}/BlazingPizza/BlazingPizza.csproj",
             "preLaunchTask": "kill-port-5000",
             "args": [
-                "--urls", "http://localhost:5000"
+                "--urls", "http://localhost:5000", "--no-launch-browser"
             ],
             "hotReloadConfiguration": "dotnetWatch",
             "env": {
@@ -21,10 +21,6 @@
                 "DOTNET_WATCH": "1",
                 "DOTNET_WATCH_ITERATIVE_DEBUGGING": "1",
                 "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES": "Microsoft.AspNetCore.Watch.BrowserRefresh"
-            },
-            "serverReadyAction": {
-                "action": "openExternally",
-                "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
             }
         }
     ]
