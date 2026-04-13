@@ -29,7 +29,9 @@ public class OrderState
 
     public void ConfirmConfigurePizzaDialog()
     {
-        Order.Pizzas.Add(ConfiguringPizza);
+        if (!Order.Pizzas.Contains(ConfiguringPizza))
+            Order.Pizzas.Add(ConfiguringPizza);
+
         ConfiguringPizza = null;
         ShowingConfigureDialog = false;
     }
@@ -37,5 +39,11 @@ public class OrderState
     public void RemoveConfiguredPizza(Pizza pizza)
     {
         Order.Pizzas.Remove(pizza);
+    }
+
+    public void EditConfiguredPizza(Pizza pizza, int index)
+    {
+        ConfiguringPizza = pizza;
+        ShowingConfigureDialog = true;
     }
 }

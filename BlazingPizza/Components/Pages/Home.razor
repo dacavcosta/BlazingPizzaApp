@@ -50,16 +50,18 @@
             @if(order.Pizzas.Any())
             {
                 <div class="d-flex flex-column gap-2">
-                    @foreach(var pizza in order.Pizzas)
+                    @* @foreach(var pizza in order.Pizzas) *@
+                    @for (int i = 0; i < order.Pizzas.Count; i++)
                     {
-                            <div class="card w-100">
-                                <div class="body">
-                                    <h5 class="card-title">@pizza.Special.Name</h5>
-                                    <p class="card-text">@pizza.Special.Description</p>
-                                    <a href="#" class="card-link">Edit</a>
-                                    <a href="#" class="card-link" @onclick="@( () => OrderState.RemoveConfiguredPizza(pizza))">Remove</a>
-                                </div>
+                        Pizza? pizza = order.Pizzas[i];
+                        <div class="card w-100">
+                            <div class="body">
+                                <h5 class="card-title">@pizza.Special.Name</h5>
+                                <p class="card-text">(@(pizza.Size)") $@pizza.GetFormattedTotalPrice()</p>
+                                <a href="#" class="card-link" @onclick="@( () => OrderState.EditConfiguredPizza(pizza, i))">Edit</a>
+                                <a href="#" class="card-link" @onclick="@( () => OrderState.RemoveConfiguredPizza(pizza))">Remove</a>
                             </div>
+                        </div>
                         
                     }
                 </div>
@@ -68,6 +70,7 @@
             {
                 <p class="fw-bold fs-4">Your order is empty.</p>
             }
+            
         </div>
         <div class="p-3 bg-danger border-top border-dark">
             <div class="d-flex justify-content-between mb-2 text-white">
