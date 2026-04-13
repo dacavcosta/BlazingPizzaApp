@@ -1,0 +1,6 @@
+# Ignore build output folders
+BlazingPizza/bin/
+BlazingPizza/obj/
+
+#ignore SQLite database files
+BlazingPizza/*.db*
