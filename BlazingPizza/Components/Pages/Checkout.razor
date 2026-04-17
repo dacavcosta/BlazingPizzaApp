@@ -86,9 +86,9 @@
     async Task PlaceOrder()
     {
         isSubmitting = true;
-        var response = await HttpClient.PostAsJsonAsync(requestUri: NavigationManager.BaseUri + "api/orders", OrderState.Order);
-        var newOrderId = await response.Content.ReadFromJsonAsync<int>();
+        HttpResponseMessage? response = await HttpClient.PostAsJsonAsync(requestUri: NavigationManager.BaseUri + "api/orders", OrderState.Order);
+        int newOrderId = await response.Content.ReadFromJsonAsync<int>();
         OrderState.ResetOrder();
-        NavigationManager.NavigateTo(uri: $"/");
+        NavigationManager.NavigateTo(uri: $"/myorders/{newOrderId}");
     }
 }
