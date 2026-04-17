@@ -77,7 +77,9 @@
                 <span class="fs-5 fw-semibold">Total:</span>
                 <span class="fs-5 fw-semibold">$@OrderState.Order.GetFormattedTotalPrice()</span>
             </div>
-            <button class="btn btn-warning w-100 fw-bold" disabled="@(!OrderState.Order.Pizzas.Any())">Checkout</button>
+            <button class="btn btn-warning w-100 fw-bold"
+                disabled="@(!OrderState.Order.Pizzas.Any())"
+                @onclick="NavigateToCheckout">Checkout</button>
         </div>
     </div>
 </div>
@@ -101,5 +103,10 @@
     {
         specials = await HttpClient.GetFromJsonAsync<List<PizzaSpecial>>(
             requestUri: NavigationManager.BaseUri + "api/specials") ?? new();
+    }
+
+    protected void NavigateToCheckout()
+    {
+        NavigationManager.NavigateTo("/checkout");
     }
 }

@@ -1,3 +1,5 @@
+@import url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css");
+
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
@@ -81,4 +83,19 @@ h1:focus {
 /* Cor da trilha (opcional, para combinar) */
 .form-range::-webkit-slider-runnable-track {
     background-color: #dee2e6;
+}
+
+/*ICONS*/
+.bi-pizza-slice {
+    display: inline-block;
+    width: 1em; /* O 'em' faz o ícone acompanhar o tamanho da fonte do texto */
+    height: 1em;
+    -webkit-mask-image: url("/img/pizza-slice.svg");
+    mask-image: url("/img/pizza-slice.svg");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    background-color: currentColor; /* Esta linha é a mágica que pinta o ícone */
+    vertical-align: -0.125em; /* Isso alinha o ícone com a linha de base do texto */
 }

@@ -46,4 +46,9 @@ public class OrderState
         ConfiguringPizza = pizza;
         ShowingConfigureDialog = true;
     }
+
+    public void ResetOrder()
+    {
+        Order = new Order();
+    }
 }

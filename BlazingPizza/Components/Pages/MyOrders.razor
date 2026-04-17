@@ -1,0 +1,60 @@
+@page "/myorders"
+@using BlazingPizza.Models
+@inject HttpClient HttpClient;
+@inject NavigationManager NavigationManager;
+
+@rendermode InteractiveServer
+
+<div class="main">
+    <div class="row min-vh-100 g-0 justify-content-center">
+        <div class="d-flex flex-grow-1 flex-column overflow-auto g-0 p-3">
+            @if (ordersWithStatus == null)
+            {
+                <text>Baking...</text>
+            }
+            else
+            {
+                <div class="row w-100 justify-content-center">
+                    <div class="col-10 col-md-8 col-lg-6">
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var item in ordersWithStatus)
+                            {
+                                <div class="card mb-1">
+                                    <div class="card-header d-flex justify-content-between">
+                                        <span class="card-title h5 d-inlineflex align-items-center">
+                                            <i class="bi bi-receipt-cutoff me-1"></i>@item.Order.OrderId
+                                        </span>
+                                        <span class="card-subtitle h6 text-muted">Ordered: @item.Order.CreatedTime.ToString("dd/MMM/yy hh:mm:ss")</span>
+                                    </div>
+                                    <div class="card-body">
+                                        @foreach (var pizza in item.Order.Pizzas)
+                                        {
+                                            <p class="m-0">
+                                                <span class="bi bi-pizza-slice me-2"></span>@pizza.Special.Name ("@pizza.Size) - $@pizza.GetFormattedTotalPrice()
+                                            </p>
+                                        }
+                                        <p class="fw-bold text-end m-0">Total: $@item.Order.GetFormattedTotalPrice()</p>
+                                    </div>
+                                    <div class="card-footer text-center">
+                                            Status: @item.StatusText
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    
+</div>
+
+@code{
+    List<OrderWithStatus> ordersWithStatus = new List<OrderWithStatus>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        ordersWithStatus = await HttpClient.GetFromJsonAsync<List<OrderWithStatus>>(
+            requestUri: NavigationManager.BaseUri + "api/orders");
+    }
+}
