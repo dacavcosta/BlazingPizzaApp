@@ -1,6 +1,8 @@
 @page "/checkout"
+@using BlazingPizza.Components.Shared
 @using BlazingPizza.Models
 @using BlazingPizza.Services
+
 
 @inject OrderState OrderState;
 @inject HttpClient HttpClient;
@@ -9,86 +11,71 @@
 @rendermode InteractiveServer
 
 <PageTitle>Checkout</PageTitle>
-
+@isSubmitting
 <div class="main">
-    <div class="row min-vh-100 g-0 justify-content-center">
-        <div class="col-12 d-flex flex-column g-0">
-            <div class="p-3 border-bottom border-success-subtle text-dark fs-6 fw-bold">
-                <span>Your Order</span>
-            </div>
-            <div class="flex-grow-1 overflow-auto p-2 d-flex flex-column align-items-center">
-                @if(Order.Pizzas.Any())
-                {
-                    <div class="row w-100 justify-content-center">
-                        <div class="col-12 col-md-10 col-lg-8">
-                            
-                            <div class="d-flex flex-column gap-3">
-                                @for (int i = 0; i < Order.Pizzas.Count; i++)
-                                {
-                                    Pizza? pizza = Order.Pizzas[i];
-                                    <div class="card w-100">
-                                        <div class="card-body">
-                                            <div class="row align-items-center">
-                                                <div class="col-2">
-                                                    <img class="img-fluid rounded" src="@pizza.Special.ImageUrl" alt="@pizza.Special.Name"/>
-                                                </div>
-                                                <div class="col-9">
-                                                    <h5 class="card-title">@pizza.Special.Name</h5>
-                                                    <h6 class="card-subtitle mb-2 text-muted">@(pizza.Special.Description)</h6>
-                                                    <p class="card-text mb-0">(@(pizza.Size)") $@pizza.GetFormattedTotalPrice()</p>
-                                                </div>
-                                                <div class="col-1">
-                                                    <button class="btn btn-danger" @onclick="@(() => OrderState.RemoveConfiguredPizza(pizza))"> X </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                }
-                            </div>
+    <EditForm Model="Order.DeliveryAddress" OnValidSubmit="PlaceOrder">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <div class="row min-vh-100 g-0 justify-content-center">
+            <div class="col-12 d-flex flex-column g-0">
+                <div class="flex-grow-1 overflow-auto d-flex flex-column align-items-between">
+                    <div class="row m-0 p-0">
+                        <div class="col-6 px-1 ">
+                            <OrderReview Order="Order" OnRemovePizza="@OrderState.RemoveConfiguredPizza" />
+                        </div>
+                        <div class="col-6 px-1">
+                            <AddressEditor Address="Order.DeliveryAddress" HasError="isError"/>
                         </div>
                     </div>
-                }
-                else
-                {
-                    <p class="fw-bold fs-4">There's nothing to checkout.</p>
-                }
-            </div>
-            <div class="p-3 bg-danger border-top border-dark">
-                <div class="container-fluid">
-                    <div class="row justify-content-center">
-                        <div class="col-10 col-sm-10 col-md-7 col-lg-4 col-xl-3"> 
-                            
-                            <div class="d-flex justify-content-between text-white mb-3">
-                                <span class="fs-5 fw-semibold">Total:</span>
-                                <span class="fs-5 fw-semibold">$@Order.GetFormattedTotalPrice()</span>
+                </div>
+                <div class="p-3 bg-danger border-top border-dark">
+                    <div class="container-fluid">
+                        <div class="row justify-content-center">
+                            <div class="col-10 col-sm-10 col-md-7 col-lg-4 col-xl-3"> 
+                                
+                                <div class="d-flex justify-content-between text-white mb-3">
+                                    <span class="fs-5 fw-semibold">Total:</span>
+                                    <span class="fs-5 fw-semibold">$@Order.GetFormattedTotalPrice()</span>
+                                </div>
+                                
+                                <button class="btn btn-warning w-100 fw-bold" disabled="@isSubmitting">
+                                    Checkout
+                                </button>                                
                             </div>
-                            
-                            <button class="btn btn-warning w-100 fw-bold"
-                                    disabled="@(!OrderState.Order.Pizzas.Any())"
-                                    @onclick="PlaceOrder">
-                                Checkout
-                            </button>
-                            
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    
+    </EditForm>
 </div>
 
 @code {
     Order Order => OrderState.Order;
 
     bool isSubmitting = false;
+    bool isError = false;
 
     async Task PlaceOrder()
     {
-        isSubmitting = true;
         HttpResponseMessage? response = await HttpClient.PostAsJsonAsync(requestUri: NavigationManager.BaseUri + "api/orders", OrderState.Order);
         int newOrderId = await response.Content.ReadFromJsonAsync<int>();
         OrderState.ResetOrder();
         NavigationManager.NavigateTo(uri: $"/myorders/{newOrderId}");
     }
+
+    @* private async Task CheckSubmission(EditContext editContext)
+    {
+        isSubmitting = true;
+        var model = editContext.Model as Address;
+        isError = string.IsNullOrWhiteSpace(model?.Name) 
+                || string.IsNullOrWhiteSpace(model?.Line1)
+                || string.IsNullOrWhiteSpace(model?.City)
+                || string.IsNullOrWhiteSpace(model?.Region)
+                || string.IsNullOrWhiteSpace(model?.PostalCode);
+        if (!isError){
+            await PlaceOrder();
+        }
+        isSubmitting = false;
+    } *@
 }

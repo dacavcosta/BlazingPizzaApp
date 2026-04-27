@@ -1,18 +1,26 @@
-﻿namespace BlazingPizza.Models;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace BlazingPizza.Models;
 
 public class Address
 {
     public int Id { get; set; }
 
-    public string? Name { get; set; }
+    [Required, MinLength(3), MaxLength(100)]
+    public string Name { get; set; }
 
-    public string? Line1 { get; set; }
+    [Required, MinLength(5), MaxLength(100)]
+    public string Line1 { get; set; }
 
-    public string? Line2 { get; set; }
+    [MaxLength(100)]
+    public string Line2 { get; set; }
 
-    public string? City { get; set; }
+    [Required, MinLength(3), MaxLength(50)]
+    public string City { get; set; }
 
-    public string? Region { get; set; }
+    [Required, MinLength(3), MaxLength(20)]
+    public string Region { get; set; }
 
-    public string? PostalCode { get; set; }
+    [Required, RegularExpression(@"^([0-9]{5})$")]
+    public string PostalCode { get; set; }
 }

@@ -1,0 +1,53 @@
+@using BlazingPizza.Models
+
+<div class="p-3 border-bottom border-success-subtle text-dark fs-6 fw-bold w-100 text-center">
+    <span>Your Order</span>
+</div>
+<div class="flex-grow-1 overflow-auto d-flex flex-column align-items-center">
+    @if(Order.Pizzas.Any())
+    {
+        <div class="row w-100 justify-content-center">
+            <div class="col-12 p-1">
+                
+                <div class="d-flex flex-column gap-3">
+                    @for (int i = 0; i < Order.Pizzas.Count; i++)
+                    {
+                        Pizza? pizza = Order.Pizzas[i];
+                        <div class="card border-0 w-100 p-0">
+                            <div class="card-body border-start border-bottom">
+                                <div class="row align-items-center">
+                                    <div class="col-3 col-xl-2 m-0 p-0">
+                                        <img class="img-fluid rounded" src="@pizza.Special.ImageUrl" alt="@pizza.Special.Name"/>
+                                    </div>
+                                    <div class="col-7 col-lg-8 col-xl-9">
+                                        <h5 class="card-title">@pizza.Special.Name</h5>
+                                        <h6 class="card-subtitle mb-2 text-muted">@(pizza.Special.Description)</h6>
+                                        <p class="card-text mb-0">(@(pizza.Size)") $@pizza.GetFormattedTotalPrice()</p>
+                                    </div>
+                                    <div class="col-1 m-0 p-0">
+                                        <button class="btn btn-danger" @onclick="@(() => OnRemovePizza.InvokeAsync(pizza))"> X </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div>
+                
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="fw-bold fs-4">There's nothing to checkout.</p>
+    }
+</div>
+
+@code{
+    [Parameter]
+    public Order Order { get; set; }
+
+    [Parameter]
+    public EventCallback<Pizza> OnRemovePizza { get; set; }
+}
