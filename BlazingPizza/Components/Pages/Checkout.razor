@@ -3,19 +3,17 @@
 @using BlazingPizza.Models
 @using BlazingPizza.Services
 
-
-@inject OrderState OrderState;
 @inject HttpClient HttpClient;
 @inject NavigationManager NavigationManager;
+@inject OrderState OrderState;
 
 @rendermode InteractiveServer
 
 <PageTitle>Checkout</PageTitle>
-@isSubmitting
+
 <div class="main">
-    <EditForm Model="Order.DeliveryAddress" OnValidSubmit="PlaceOrder">
+    <EditForm EditContext="editContext" OnValidSubmit="PlaceOrder">
         <DataAnnotationsValidator />
-        <ValidationSummary />
         <div class="row min-vh-100 g-0 justify-content-center">
             <div class="col-12 d-flex flex-column g-0">
                 <div class="flex-grow-1 overflow-auto d-flex flex-column align-items-between">
@@ -24,6 +22,7 @@
                             <OrderReview Order="Order" OnRemovePizza="@OrderState.RemoveConfiguredPizza" />
                         </div>
                         <div class="col-6 px-1">
+                            <ValidationSummary />
                             <AddressEditor Address="Order.DeliveryAddress" HasError="isError"/>
                         </div>
                     </div>
@@ -38,7 +37,7 @@
                                     <span class="fs-5 fw-semibold">$@Order.GetFormattedTotalPrice()</span>
                                 </div>
                                 
-                                <button class="btn btn-warning w-100 fw-bold" disabled="@isSubmitting">
+                                <button class="btn btn-warning w-100 fw-bold" disabled="@(!Order.Pizzas.Any() || isError)">
                                     Checkout
                                 </button>                                
                             </div>
@@ -51,31 +50,20 @@
 </div>
 
 @code {
+    private EditContext editContext;
     Order Order => OrderState.Order;
-
-    bool isSubmitting = false;
     bool isError = false;
+
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(Order.DeliveryAddress);
+    }
 
     async Task PlaceOrder()
     {
-        HttpResponseMessage? response = await HttpClient.PostAsJsonAsync(requestUri: NavigationManager.BaseUri + "api/orders", OrderState.Order);
+        HttpResponseMessage? response = await HttpClient.PostAsJsonAsync(requestUri: $"{NavigationManager.BaseUri}api/orders", OrderState.Order);
         int newOrderId = await response.Content.ReadFromJsonAsync<int>();
         OrderState.ResetOrder();
         NavigationManager.NavigateTo(uri: $"/myorders/{newOrderId}");
     }
-
-    @* private async Task CheckSubmission(EditContext editContext)
-    {
-        isSubmitting = true;
-        var model = editContext.Model as Address;
-        isError = string.IsNullOrWhiteSpace(model?.Name) 
-                || string.IsNullOrWhiteSpace(model?.Line1)
-                || string.IsNullOrWhiteSpace(model?.City)
-                || string.IsNullOrWhiteSpace(model?.Region)
-                || string.IsNullOrWhiteSpace(model?.PostalCode);
-        if (!isError){
-            await PlaceOrder();
-        }
-        isSubmitting = false;
-    } *@
 }
