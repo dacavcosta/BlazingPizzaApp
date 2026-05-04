@@ -55,11 +55,21 @@
                     {
                         Pizza? pizza = order.Pizzas[i];
                         <div class="card w-100">
-                            <div class="body">
-                                <h5 class="card-title">@pizza.Special.Name</h5>
-                                <p class="card-text">(@(pizza.Size)") $@pizza.GetFormattedTotalPrice()</p>
-                                <a href="#" class="card-link" @onclick="@( () => OrderState.EditConfiguredPizza(pizza, i))">Edit</a>
-                                <a href="#" class="card-link" @onclick="@( () => OrderState.RemoveConfiguredPizza(pizza))">Remove</a>
+                            <div class="body p-1">
+                                <div class="row">
+                                    <div class="col-10">
+                                        <h5 class="card-title">@pizza.Special.Name</h5>
+                                        <p class="card-text">(@(pizza.Size)") $@pizza.GetFormattedTotalPrice()</p>
+                                    </div>
+                                    <div class="col-1 d-flex flex-column justify-content-center">
+                                        <a href="#" class="card-link" @onclick="@( () => OrderState.EditConfiguredPizza(pizza, i))">
+                                            <span class="bi bi-pencil-square fs-6 text-secondary" aria-hidden="true"></span>
+                                        </a>
+                                        <a href="#" class="card-link" @onclick="@( () => OrderState.RemoveConfiguredPizza(pizza))">
+                                            <span class="bi bi-x-square fs-6 text-danger" aria-hidden="true"></span>
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         
